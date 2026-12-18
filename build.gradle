@@ -1,0 +1,22 @@
+// A Gradle plugin for running TextTest (https://texttest.org) approval tests.
+plugins {
+  id 'java-gradle-plugin'
+}
+
+group = 'org.texttest'
+version = '0.1.0-SNAPSHOT'
+
+tasks.withType(JavaCompile).configureEach {
+  options.release = 17
+}
+
+gradlePlugin {
+  plugins {
+    texttest {
+      id = 'org.texttest'
+      implementationClass = 'org.texttest.gradle.TextTestPlugin'
+      displayName = 'TextTest'
+      description = 'Runs TextTest approval tests from Gradle, in the console, keeping every sandbox.'
+    }
+  }
+}
