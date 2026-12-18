@@ -9,6 +9,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
@@ -40,6 +41,9 @@ import org.gradle.process.ExecResult;
 public abstract class TextTestRun extends DefaultTask {
 
 	private static final String REJECTED = "Rejected Application";
+
+	/** How TextTest reports each test that ran, e.g. "S: GUI test-case add_owner succeeded on host". */
+	private static final Pattern TEST_RAN = Pattern.compile("^S: .* test-case ", Pattern.MULTILINE);
 
 	/** The console runner to start. */
 	@Input
@@ -96,6 +100,8 @@ public abstract class TextTestRun extends DefaultTask {
 				if (getJavaHome().isPresent()) {
 					prependToPath(spec.getEnvironment(), new File(getJavaHome().get().getAsFile(), "bin"));
 				}
+				// Gradle's default stdin is empty too (in 9.9), so no test can tell this line is
+				// missing: it is here so that the run never waits for an answer, whatever the default.
 				spec.setStandardInput(new ByteArrayInputStream(new byte[0]));
 				spec.setStandardOutput(new TeeOutputStream(System.out, printed));
 				spec.setErrorOutput(new TeeOutputStream(System.err, printed));
@@ -111,7 +117,9 @@ public abstract class TextTestRun extends DefaultTask {
 					+ "). See the differences above" + (getKeepSandboxes().get() ? ", and the sandboxes in " + sandboxes : "")
 					+ ".");
 		}
-		if (printed.toString(Charset.defaultCharset()).contains(REJECTED)) {
+		// One suite can be rejected while another runs its tests: fail only when no test ran.
+		String output = printed.toString(Charset.defaultCharset());
+		if (output.contains(REJECTED) && !TEST_RAN.matcher(output).find()) {
 			throw new GradleException("TextTest rejected a suite: no tests ran. See '" + REJECTED + "' above.");
 		}
 	}
@@ -137,7 +145,11 @@ public abstract class TextTestRun extends DefaultTask {
 		return command;
 	}
 
-	/** Windows calls it 'Path': use the name the environment has, or both are passed. */
+	/**
+	 * Windows calls it 'Path': use the name the environment has, or both are passed. Gradle (9.9)
+	 * already ignores its case on Windows, so no test can tell this lookup is missing: it guards
+	 * against that changing.
+	 */
 	private static void prependToPath(Map<String, Object> environment, File folder) {
 		String name = environment.keySet().stream().filter(key -> key.equalsIgnoreCase("PATH")).findFirst().orElse("PATH");
 		Object path = environment.get(name);
