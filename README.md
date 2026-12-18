@@ -14,25 +14,24 @@ suits people, coding agents and CI alike:
   PATH.
 - It works with Gradle's configuration cache.
 
-Status: a draft, not yet published. Tried with Gradle 9.9 and Java 17 or newer. It needs
-`texttestc` on the PATH.
+Tried with Gradle 9.9 and Java 17 or newer. It needs `texttestc` on the PATH.
 
 ## Using it
 
-Until it's on the Gradle Plugin Portal, build it from source: put this repository next to your
-project and include it in your project's `settings.gradle`:
+In `build.gradle`:
+
+```groovy
+plugins {
+  id 'org.texttest' version '0.1.0'
+}
+```
+
+To use a version built from source instead, put this repository next to your project, include
+it in your project's `settings.gradle`, and leave out the `version`:
 
 ```groovy
 pluginManagement {
   includeBuild('../texttest-gradle-plugin')
-}
-```
-
-Then in `build.gradle`:
-
-```groovy
-plugins {
-  id 'org.texttest'
 }
 ```
 
@@ -112,5 +111,17 @@ need, then open the TextTest GUI: `texttest -d src/test/texttest`.
 ```
 ./gradlew build
 ```
+
+### Publishing
+
+To the [Gradle Plugin Portal](https://plugins.gradle.org), with the API key in
+`~/.gradle/gradle.properties` (`gradle.publish.key` and `gradle.publish.secret`):
+
+```
+./gradlew publishPlugins --validate-only   # checks, uploads nothing
+./gradlew publishPlugins
+```
+
+The version must not end in `-SNAPSHOT`.
 
 `validatePlugins` (part of `build`) checks the task types' annotations.

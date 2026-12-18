@@ -1,10 +1,11 @@
 // A Gradle plugin for running TextTest (https://texttest.org) approval tests.
 plugins {
   id 'java-gradle-plugin'
+  id 'com.gradle.plugin-publish' version '2.2.1'
 }
 
 group = 'org.texttest'
-version = '0.1.0-SNAPSHOT'
+version = '0.1.0'
 
 repositories {
   mavenCentral()
@@ -30,12 +31,23 @@ tasks.named('test', Test) {
 }
 
 gradlePlugin {
+  website = 'https://github.com/texttest/texttest-gradle-plugin'
+  vcsUrl = 'https://github.com/texttest/texttest-gradle-plugin.git'
   plugins {
     texttest {
       id = 'org.texttest'
       implementationClass = 'org.texttest.gradle.TextTestPlugin'
       displayName = 'TextTest'
       description = 'Runs TextTest approval tests from Gradle, in the console, keeping every sandbox.'
+      tags = ['texttest', 'testing', 'approval-testing', 'acceptance-testing']
+      compatibility(it) {
+        features {
+          // Tested: TextTestRunTest runs with --configuration-cache, stored then reused.
+          configurationCache = true
+          // Not tested yet. Once declared true, every later version must declare it too.
+          isolatedProjects = false
+        }
+      }
     }
   }
 }
