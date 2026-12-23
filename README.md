@@ -22,7 +22,7 @@ In `build.gradle`:
 
 ```groovy
 plugins {
-  id 'org.texttest' version '0.1.0'
+  id 'org.texttest' version '0.1.1'
 }
 ```
 
